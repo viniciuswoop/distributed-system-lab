@@ -137,13 +137,3 @@ These are decisions to settle before coding. Each one names the scenarios that f
 | — | Single API service instead of separate shorten and redirect services | To write |
 | — | PostgreSQL primary/replica with Npgsql multi-host, without Patroni | To write |
 | — | One ADR for each of O-1 to O-6, once it's decided | — |
-
-## Appendix: diagram follow-ups
-
-These were noted during review of the container diagram, for a later pass.
-
-- Draw the two actors' arrows to the load balancer, labelled as in §4.
-- Label every relationship arrow with its purpose and protocol (§4).
-- Tag the API boxes `[Container: .NET 10]` instead of `[Component: …]`.
-- Rename the actors from "User" to Publisher and Visitor, to match L1.
-- Fix the typos `otem-lgtm` → `otel-lgtm` and `Postgree` → `PostgreSQL`.

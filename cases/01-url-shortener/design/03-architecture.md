@@ -116,13 +116,3 @@ These are decisions to settle before coding. Each one names the scenarios that f
 | O-4 | **Role of the Redis replica** | — | No scenario requires it yet (AVAIL-2 is met by falling back to PostgreSQL). Keep it and name the scenario it serves, or remove it. |
 | O-5 | **Isolating writes from redirects** | AVAIL-4 | With one shared service, which container limits or sheds shorten traffic, and how? |
 | O-6 | **Expired rows** | FR-6, SCAL-2 | Keep them or purge them. Purging an expired row turns its `410` into a `404`. |
-
-## 9. Architecture decision records
-
-| ADR | Decision | Status |
-|---|---|---|
-| 0001 `redirect-status-code` | Redirect with `302`, not `301` (D-1) | To write |
-| 0002 `no-long-url-deduplication` | No deduplication by long URL (D-2) | To write |
-| — | Single API service instead of separate shorten and redirect services | To write |
-| — | PostgreSQL primary/replica with Npgsql multi-host, without Patroni | To write |
-| — | One ADR for each of O-1 to O-6, once it's decided | — |

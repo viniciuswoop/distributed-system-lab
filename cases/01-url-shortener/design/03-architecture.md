@@ -1,6 +1,6 @@
 # Architecture — URL Shortener
 
-> Status: **Draft**. The container view is in place. The decisions marked **Open** in [§9](#9-open-decisions) still need to be made before coding starts.
+> Status: **Draft**. The container view is in place. The decisions marked **Open** in [§8](#8-open-decisions) still need to be made before coding starts.
 > Inputs: [Functional requirements](01-functional-requirements.md), [Non-functional requirements](02-non-functional-requirements.md).
 > Views follow the [C4 model](https://c4model.com/): context (L1) and container (L2). Component and code levels aren't drawn.
 
@@ -24,7 +24,7 @@ The two actors use the system in different ways. A **Publisher** (the *Client* i
 
 Source: `diagrams/container.drawio.png`. The diagram is embedded in the PNG, so the file opens directly in draw.io.
 
-Dynamic views (numbered call sequences for shorten and redirect) will be added once the open decisions in §9 are settled, because they depend on them.
+Dynamic views (numbered call sequences for shorten and redirect) will be added once the open decisions in §8 are settled, because they depend on them.
 
 ## 3. Containers
 
@@ -93,18 +93,7 @@ The only access pattern is a lookup by primary key (redirect) plus a single-row 
 
 Cache entries hold the same `long_url` and `expires_at` keyed by `code`, so the redirect path can return `302` or `410` without touching the database.
 
-## 7. Failure handling
-
-How the current containers relate to each availability scenario. Questions without an answer yet point to §9.
-
-| Scenario | Fault | What the design provides | Still open |
-|---|---|---|---|
-| AVAIL-1 | One API replica crashes | ≥ 2 stateless replicas, and the load balancer stops routing to the dead one | Health-check interval and timeout, needed for the ≤ 10 s target |
-| AVAIL-2 | Cache down | PostgreSQL holds every mapping, so redirects can fall back to it | Fail-fast behaviour on cache calls (O-3) |
-| AVAIL-3 | PostgreSQL primary fails | The replica has a copy of the data, and Npgsql multi-host lists both nodes | How the replica becomes writable without Patroni, and which node redirects read from (O-2) |
-| AVAIL-4 | Write flood | — | Where shorten traffic is limited or shed so redirects keep working (O-5) |
-
-## 8. Tactics
+## 7. Tactics
 
 | Tactic (SAiP) | Where | Scenarios |
 |---|---|---|
@@ -115,7 +104,7 @@ How the current containers relate to each availability scenario. Questions witho
 | Horizontal scaling of a stateless service | url-shortener-api | SCAL-1, SCAL-3, SCAL-4 |
 | Monitoring (logs, metrics, traces) | OpenTelemetry → otel-lgtm | OBS-1–OBS-5 |
 
-## 9. Open decisions
+## 8. Open decisions
 
 These are decisions to settle before coding. Each one names the scenarios that force it. Significant ones become ADRs.
 
@@ -128,7 +117,7 @@ These are decisions to settle before coding. Each one names the scenarios that f
 | O-5 | **Isolating writes from redirects** | AVAIL-4 | With one shared service, which container limits or sheds shorten traffic, and how? |
 | O-6 | **Expired rows** | FR-6, SCAL-2 | Keep them or purge them. Purging an expired row turns its `410` into a `404`. |
 
-## 10. Architecture decision records
+## 9. Architecture decision records
 
 | ADR | Decision | Status |
 |---|---|---|

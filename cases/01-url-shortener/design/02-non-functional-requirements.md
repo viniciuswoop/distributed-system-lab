@@ -1,6 +1,6 @@
 # Non-Functional Requirements — URL Shortener
 
-> Status: **Pending review**. All sections written; lab environment and estimates E-5 to E-10 still open.
+> Status: **Pending review**. All sections written; lab environment and estimates E-5 to E-9 still open.
 > Inputs: [Functional requirements](01-functional-requirements.md). Scenario form: *Software Architecture in Practice*, ch. 3. Estimates: *System Design Interview*, Vol. 1, "Design a URL Shortener".
 
 ## 1. How to read this document
@@ -348,4 +348,4 @@ Every response measure in this document only means something on this hardware an
 | E-7 | Storage | _TBD_ | _TBD_ |
 | E-8 | Cache size (hot set) | _TBD_ | _TBD_ |
 | E-9 | Bandwidth | _TBD_ | _TBD_ |
-| E-10 | Short code length | _TBD_ (feeds FR-3) | _TBD_ |
+| E-10 | Short code length | Variable, no padding. **At most 7** characters: 62⁶ ≈ 56.8 billion < E-5 ≤ 62⁷ ≈ 3.52 trillion (feeds FR-3, see architecture §6.2) | **At most 4** for a 10M-link dataset (62⁴ ≈ 14.8 million) |

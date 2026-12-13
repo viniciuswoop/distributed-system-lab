@@ -12,6 +12,8 @@ This case explores how to generate unique short codes at scale, how to keep redi
 
 - [Functional requirements](design/01-functional-requirements.md)
 - [Non-functional requirements](design/02-non-functional-requirements.md)
+- [Architecture](design/03-architecture.md) (draft)
+- [ADR-0003: Short code generation](design/adr/0003-short-code-generation.md) (proposed)
 
 ## How to run
 

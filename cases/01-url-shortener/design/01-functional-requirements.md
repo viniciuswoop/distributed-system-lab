@@ -20,11 +20,11 @@ Turn a long URL into a short code and redirect anyone who opens the short URL to
 
 1. The client submits a long URL and, optionally, an expiration time.
 2. The system validates the URL (absolute `http`/`https`, at most 2,048 characters).
-3. The system generates a new, unique short code and stores the mapping.
+3. The system takes a new unique ID, encodes it in base 62 to get the short code, and stores the mapping (see [architecture §6](03-architecture.md#6-short-code-generation)).
 4. The system returns the short URL, the short code and the expiration time, if one was set.
 
 **Alternative flows**
-- Invalid URL or invalid expiration (in the past, malformed) → rejected with a validation error. Nothing is stored.
+- Invalid URL or invalid expiration (in the past, malformed) → rejected with a validation error. Nothing is stored and no ID is used.
 
 ### UC-2 Redirect a short URL
 
@@ -42,7 +42,7 @@ Turn a long URL into a short code and redirect anyone who opens the short URL to
 |---|---|
 | FR-1 | The system shall accept a long URL and return a short URL that maps to it. Each request creates a new code, even for a long URL that was shortened before. |
 | FR-2 | Every short code shall be unique. A code is never reassigned to a different long URL, even after it expires. |
-| FR-3 | Short codes shall use only URL-safe characters (`[0-9a-zA-Z]`). Their length is set in the architecture, based on the capacity estimates in `02-non-functional-requirements.md`. |
+| FR-3 | Short codes shall use only URL-safe characters (`[0-9a-zA-Z]`). Codes are as short as possible: their length isn't fixed and grows as more links are created, up to 7 characters at the scale estimated in `02-non-functional-requirements.md` (E-10). |
 | FR-4 | Opening a short URL shall redirect to the stored long URL with `302 Found`. |
 | FR-5 | The client may set an optional expiration time when creating a link. A link with no expiration never expires. |
 | FR-6 | An expired link shall never redirect. It returns `410 Gone`. |
@@ -82,4 +82,4 @@ Turn a long URL into a short code and redirect anyone who opens the short URL to
 
 ## 7. Out of scope (summary)
 
-Custom aliases, click analytics, link deletion or update, users and authentication, link previews, URL safety scanning, and a web UI.
+Custom aliases, click analytics, link deletion or update, users and authentication, link previews, URL safety scanning, and a web UI. Codes don't need to be consecutive or hard to guess: gaps between IDs are fine, and links are not private (see [ADR-0003](adr/0003-short-code-generation.md)).

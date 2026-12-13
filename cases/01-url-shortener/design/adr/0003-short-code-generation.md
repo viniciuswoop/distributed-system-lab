@@ -19,6 +19,19 @@ The book-scale dataset reaches 365 billion links after 10 years (E-5), so the co
 3. A replica discards its blocks whenever it reconnects after losing the primary, so a promoted replica that missed recent `nextval` calls can't make two replicas share a block.
 4. `code` stays the primary key as a backstop. A unique violation means a bug: the replica discards its block, retries once with a new one, and increments `code_collisions_total`.
 
+## Why a unique ID encoded in base 62
+
+The real choice is between two ways of getting a unique code: **make the code unique by construction** (give every link a unique number and encode it), or **pick a code and check it** (hash the URL or pick a random code, then retry if it's taken). This ADR chooses the first, for these reasons:
+
+1. **No collisions, so no read before write.** Two different IDs can never give the same code, because base 62 encoding is one-to-one. A hash or a random code can collide, so every write either checks the database first or inserts and retries on conflict. That extra round trip, and the retry loop that grows as the code space fills, is exactly the cost SCAL-3 rules out. With unique IDs a write is always one `INSERT`.
+2. **It fits the no-dedup decision (D-2).** The only reason to hash the long URL is to give the same URL the same code. D-2 rejected that, so a hash would need a salt to make repeat URLs different, and it would bring the collision cost without the benefit.
+3. **Short codes.** A code is as long as its ID needs: 4 characters for a 10M-link lab dataset, at most 7 for 365 billion links. A hash truncated to 7 characters is always 7 long, and a random code needs extra length to keep collisions rare.
+4. **Base 62 is the natural alphabet.** `[0-9a-zA-Z]` is every URL-safe character that needs no escaping (FR-3). Base 64 would add `+` and `/` (or `-` and `_`), which are awkward or reserved in URLs.
+5. **Simple and reversible.** Encoding is repeated division by 62 and decoding is repeated multiplication. Both are a few lines, easy to unit test, and need no library or secret.
+6. **Uniqueness is the sequence's job.** Making IDs unique across replicas is a well-known problem with well-known answers. Here a PostgreSQL `SEQUENCE` leased in blocks gives it without a new container and without coordination on each write.
+
+**What it costs** (details under Consequences): codes are predictable and can be enumerated, code generation depends on the sequence on the PostgreSQL primary, and IDs have gaps after crashes and deploys.
+
 ## Alternatives considered
 
 | Option | How it works | Why not chosen |

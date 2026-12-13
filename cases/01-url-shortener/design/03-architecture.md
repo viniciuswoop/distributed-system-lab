@@ -143,7 +143,7 @@ The shorten flow end to end (a dynamic view):
 
 ![Shorten flow sequence diagram](diagrams/shorten-sequence.drawio.svg)
 
-Source: `diagrams/shorten-sequence.drawio.svg`. It opens directly in draw.io. The participants are the parts of one API replica (`Api`, `Validator`, `IdAlocator`) plus the `Client` and `Postgres`. The steps below follow the diagram's labels from top to bottom.
+Source: `diagrams/shorten-sequence.drawio.svg`. It opens directly in draw.io. The participants are the parts of one API replica (`Api`, `Validator`, `IdAllocator`) plus the `Client` and `Postgres`. The steps below follow the diagram's labels from top to bottom.
 
 **Setup (once, in the schema migration):**
 
@@ -158,8 +158,8 @@ Each `nextval` returns the first number of a fresh block of 1,000. This is a Pos
 **On each `POST /urls`:**
 
 1. **`Validate(Url)`:** `Api` asks `Validator` to check the request (FR-7). **[Invalid]** → `BadRequest` (`400`). Nothing else happens, so no ID is used.
-2. **[valid] `NextIdAsync`:** `Api` asks `IdAlocator` for the next ID. The allocator atomically increments `next` (a lock-free `Interlocked.Increment` in .NET). If `next < end`, that's the ID.
-3. **[range exhausted] `nextrange` → `rangestart`:** only when the block is used up, `IdAlocator` runs `SELECT nextval('code_block_seq')` on `Postgres` and gets back the start of a fresh block. It sets `next` = that value and `end` = value + 1,000, then hands out the first ID. Only one thread per replica leases at a time; the others wait for it. To keep this off the request's critical path, the replica leases the next block in the background once 80 % of the current one is used.
+2. **[valid] `NextIdAsync`:** `Api` asks `IdAllocator` for the next ID. The allocator atomically increments `next` (a lock-free `Interlocked.Increment` in .NET). If `next < end`, that's the ID.
+3. **[range exhausted] `nextrange` → `rangestart`:** only when the block is used up, `IdAllocator` runs `SELECT nextval('code_block_seq')` on `Postgres` and gets back the start of a fresh block. It sets `next` = that value and `end` = value + 1,000, then hands out the first ID. Only one thread per replica leases at a time; the others wait for it. To keep this off the request's critical path, the replica leases the next block in the background once 80 % of the current one is used.
 4. **`Base62.Encode`:** `Api` turns the `id` into the code (§6.2), for example `1000` → `g8`.
 5. **`insert` → `ok`:** `Api` inserts the row (`code`, `long_url`, `created_at`, `expires_at`) on the `Postgres` primary.
 6. **`Created`:** `Api` returns `201` with the code and short URL to the `Client`.
